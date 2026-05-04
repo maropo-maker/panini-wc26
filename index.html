@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panini · World Cup 2026</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #06080f;
+      --bg2:     #0b0f1c;
+      --bg3:     #101628;
+      --border:  #1a2240;
+      --border2: #202a4a;
+      --accent:  #00e5c8;
+      --magenta: #e8006e;
+      --green:   #22d98a;
+      --red:     #ff5c7a;
+      --text:    #dde4f5;
+      --muted:   #4a5578;
+      --font-display: 'Barlow Condensed', sans-serif;
+      --font-body:    'Space Grotesk', sans-serif;
+    }
+
+    html, body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 13px; min-height: 100vh; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; font-size: inherit; color: inherit; }
+    input, textarea { font-family: var(--font-body); }
+
+    /* ── HEADER ── */
+    #header {
+      display: flex; align-items: center; gap: 14px; padding: 12px 18px;
+      background: var(--bg2); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 200; flex-wrap: wrap;
+      box-shadow: 0 2px 24px #00000055;
+    }
+    .h-brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .h-title { font-family: var(--font-display); font-size: 17px; font-weight: 900; letter-spacing: 3px; color: var(--accent); line-height: 1; }
+    .h-sub { font-size: 9px; color: var(--muted); letter-spacing: 1px; margin-top: 2px; }
+    .h-progress { flex: 1; min-width: 150px; }
+    .p-track { height: 5px; background: var(--border2); border-radius: 99px; overflow: hidden; margin-bottom: 4px; }
+    .p-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--magenta)); border-radius: 99px; transition: width 0.4s ease; }
+    .p-row { display: flex; align-items: baseline; gap: 4px; }
+    .p-num { font-family: var(--font-display); font-size: 20px; font-weight: 900; color: var(--accent); }
+    .p-of { font-size: 10px; color: var(--muted); }
+    .p-pct { font-size: 10px; color: var(--muted); margin-left: auto; }
+    .h-pills { display: flex; gap: 12px; flex-shrink: 0; }
+    .pill { text-align: center; }
+    .pill-val { font-family: var(--font-display); font-size: 20px; font-weight: 900; }
+    .pill-lbl { font-size: 9px; color: var(--muted); letter-spacing: 1px; }
+    .h-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .h-action-btn {
+      display: flex; align-items: center; gap: 5px;
+      padding: 6px 11px; border-radius: 8px;
+      border: 1.5px solid var(--border2); background: transparent;
+      color: var(--muted); font-size: 11px; font-weight: 600;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .h-action-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,229,200,0.07); }
+
+    /* ── SEARCH BAR ── */
+    #searchbar {
+      display: flex; align-items: center; gap: 8px; padding: 7px 18px;
+      background: var(--bg2); border-bottom: 1px solid var(--border);
+      position: sticky; top: 60px; z-index: 190;
+    }
+    #searchbar input {
+      flex: 1; background: var(--bg3); border: 1.5px solid var(--border2);
+      border-radius: 8px; padding: 7px 12px; color: var(--text);
+      font-size: 12px; outline: none; transition: border-color 0.2s;
+    }
+    #searchbar input:focus { border-color: var(--accent); }
+    #clear-search { color: var(--muted); padding: 4px 8px; font-size: 13px; display: none; }
+
+    /* ── BODY ── */
+    #body { padding: 16px 18px; display: flex; flex-direction: column; gap: 20px; }
+
+    /* ── GROUP BLOCKS ── */
+    .group-block { display: flex; flex-direction: column; gap: 10px; }
+    .group-header { display: flex; align-items: center; gap: 10px; }
+    .group-title { font-family: var(--font-display); font-size: 16px; font-weight: 900; letter-spacing: 2px; border-left: 3px solid; padding-left: 10px; }
+    .group-badge { font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+
+    /* ── SPECIAL CARD ── */
+    .special-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; }
+    .special-card {
+      display: flex; flex-direction: column; gap: 4px; border-radius: 12px;
+      border: 1.5px solid; overflow: hidden; background: var(--bg3);
+      text-align: left; transition: transform 0.13s, box-shadow 0.13s;
+    }
+    .special-card:hover { transform: translateY(-2px); box-shadow: 0 8px 28px #00000077; }
+    .special-top { padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .special-name { font-size: 11px; color: var(--muted); padding: 0 12px; font-weight: 500; }
+    .special-count { font-family: var(--font-display); font-size: 22px; font-weight: 900; padding: 0 12px; }
+    .special-sub { font-size: 9px; color: var(--muted); padding: 0 12px 10px; letter-spacing: 1px; }
+
+    /* ── TEAM CARD ── */
+    .teams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; }
+    .team-card {
+      display: flex; border-radius: 12px; border: 1.5px solid;
+      overflow: hidden; background: var(--bg3); text-align: left;
+      transition: transform 0.13s, box-shadow 0.13s;
+    }
+    .team-card:hover { transform: translateY(-2px); box-shadow: 0 8px 28px #00000077; }
+    .team-band { width: 50px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 4px; }
+    .team-band-flag { font-size: 20px; }
+    .team-band-id { font-size: 8px; opacity: 0.85; letter-spacing: 1px; margin-top: 3px; font-weight: 600; }
+    .team-body { flex: 1; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+    .team-name { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.1; }
+    .team-sub { font-size: 9px; color: var(--muted); letter-spacing: 0.5px; }
+    .team-stats { display: flex; gap: 8px; font-size: 10px; margin-top: 2px; font-weight: 600; }
+    .mini-bar { height: 3px; background: var(--border2); border-radius: 99px; overflow: hidden; width: 100%; flex-shrink: 0; }
+    .mini-bar-fill { height: 100%; border-radius: 99px; transition: width 0.3s; }
+
+    /* ── DETAIL VIEW ── */
+    #detail { display: none; padding: 16px 18px; flex-direction: column; gap: 14px; }
+    .back-btn { color: var(--accent); font-size: 11px; letter-spacing: 1px; align-self: flex-start; font-weight: 600; }
+    .banner { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; }
+    .banner-flag { font-size: 36px; }
+    .banner-name { font-family: var(--font-display); font-size: 22px; font-weight: 900; letter-spacing: 1px; }
+    .banner-sub { font-size: 11px; opacity: 0.8; margin-top: 2px; font-weight: 500; }
+    .banner-missing { margin-left: auto; text-align: right; }
+    .banner-missing-num { font-family: var(--font-display); font-size: 30px; font-weight: 900; }
+    .banner-missing-lbl { font-size: 9px; opacity: 0.7; letter-spacing: 1px; }
+
+    /* ── TOOLBAR ── */
+    .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .filter-group { display: flex; gap: 4px; }
+    .f-btn { padding: 5px 10px; border-radius: 6px; border: 1.5px solid var(--border2); background: transparent; color: var(--muted); font-size: 11px; font-weight: 500; }
+    .f-btn.active { border-color: var(--accent); background: rgba(0,229,200,0.1); color: var(--accent); }
+    .view-toggle { display: flex; border: 1.5px solid var(--border2); border-radius: 7px; overflow: hidden; }
+    .v-btn { padding: 5px 10px; background: transparent; color: var(--muted); font-size: 15px; }
+    .v-btn.active { background: rgba(0,229,200,0.1); color: var(--accent); }
+    .mark-btn { padding: 5px 9px; border-radius: 6px; border: 1.5px solid var(--border2); background: transparent; color: var(--muted); font-size: 10px; font-weight: 500; }
+    .count-lbl { font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+    .mark-group { margin-left: auto; display: flex; gap: 6px; }
+
+    /* ── STICKER GRID ── */
+    .sticker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; }
+    .sticker-card {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 10px 6px; border-radius: 10px; border: 1.5px solid var(--border2);
+      background: var(--bg3); opacity: 0.4;
+      transition: transform 0.13s, box-shadow 0.13s, opacity 0.15s;
+    }
+    .sticker-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px #00000055; }
+    .sticker-card.owned { opacity: 1; }
+    .s-flag { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; background: var(--border2); }
+    .s-num { font-family: var(--font-display); font-size: 11px; font-weight: 700; color: var(--muted); }
+    .sticker-card.owned .s-num { color: var(--text); }
+    .s-check { font-size: 13px; font-weight: 700; color: var(--red); }
+    .sticker-card.owned .s-check { color: var(--green); }
+
+    /* ── STICKER LIST ── */
+    .sticker-list { display: flex; flex-direction: column; gap: 4px; }
+    .sticker-row {
+      display: flex; align-items: center; gap: 12px; padding: 8px 12px;
+      border-radius: 8px; border: 1.5px solid var(--border); width: 100%;
+      background: transparent; transition: all 0.13s;
+    }
+    .sticker-row:hover { border-color: var(--border2); }
+    .sticker-row.owned { background: rgba(0,229,200,0.04); }
+    .s-row-flag { font-size: 15px; flex-shrink: 0; }
+    .s-row-id { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--accent); width: 78px; flex-shrink: 0; }
+    .s-row-name { flex: 1; font-size: 10px; color: var(--muted); font-weight: 500; }
+    .s-row-badge { font-size: 10px; padding: 3px 9px; border-radius: 99px; border: 1px solid; flex-shrink: 0; font-weight: 600; }
+
+    /* ── SEARCH RESULTS ── */
+    #search-view { display: none; padding: 16px 18px; flex-direction: column; gap: 12px; }
+    .result-count { font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+    .mini-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mini-card {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 8px 9px; border-radius: 8px; border: 1.5px solid var(--border2);
+      min-width: 58px; background: var(--bg3); opacity: 0.5;
+      transition: transform 0.13s, box-shadow 0.13s;
+    }
+    .mini-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px #00000055; }
+    .mini-card.owned { opacity: 1; }
+    .mini-flag { font-size: 14px; }
+    .mini-id { font-size: 9px; color: var(--muted); letter-spacing: 0.5px; text-align: center; line-height: 1.2; font-weight: 500; }
+    .mini-check { font-size: 12px; font-weight: 700; color: var(--red); }
+    .mini-card.owned .mini-check { color: var(--green); }
+
+    /* ── EMPTY STATE ── */
+    .empty { text-align: center; padding: 60px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .empty-icon { font-size: 44px; }
+    .empty-text { color: var(--muted); font-size: 13px; font-weight: 500; }
+
+    /* ── MODAL ── */
+    #modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 999;
+      background: rgba(6,8,15,0.88); backdrop-filter: blur(6px);
+      align-items: flex-start; justify-content: center;
+      padding: 20px 14px; overflow-y: auto;
+    }
+    #modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--bg2); border: 1.5px solid var(--border2);
+      border-radius: 16px; width: 100%; max-width: 560px;
+      overflow: hidden; box-shadow: 0 24px 80px #00000099;
+      animation: slideUp 0.2s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+    }
+    .modal-title { font-family: var(--font-display); font-size: 20px; font-weight: 900; letter-spacing: 1px; color: var(--accent); }
+    .modal-close { font-size: 18px; color: var(--muted); padding: 4px 8px; }
+    .modal-close:hover { color: var(--text); }
+    .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-section-title {
+      font-family: var(--font-display); font-size: 12px; font-weight: 700;
+      letter-spacing: 2px; color: var(--muted); text-transform: uppercase;
+      border-bottom: 1px solid var(--border); padding-bottom: 6px;
+    }
+    .missing-summary { display: flex; gap: 8px; flex-wrap: wrap; }
+    .missing-chip {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--bg3); border: 1px solid var(--border2);
+      border-radius: 8px; padding: 5px 10px; font-size: 11px; font-weight: 500;
+    }
+    .missing-chip-count { font-family: var(--font-display); font-size: 16px; font-weight: 900; color: var(--red); }
+    #missing-text-area {
+      width: 100%; min-height: 180px; max-height: 280px;
+      background: var(--bg3); border: 1.5px solid var(--border2);
+      border-radius: 10px; padding: 12px; color: var(--text);
+      font-size: 12px; line-height: 1.7; resize: vertical; outline: none;
+    }
+    #missing-text-area:focus { border-color: var(--accent); }
+    .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .modal-btn {
+      flex: 1; min-width: 110px; padding: 10px 14px; border-radius: 9px;
+      border: 1.5px solid var(--border2); background: transparent;
+      color: var(--text); font-size: 12px; font-weight: 600; text-align: center;
+      transition: all 0.15s;
+    }
+    .modal-btn.primary { border-color: var(--accent); color: var(--accent); background: rgba(0,229,200,0.08); }
+    .modal-btn.primary:hover { background: rgba(0,229,200,0.16); }
+    .modal-btn:hover { border-color: var(--muted); }
+    .modal-btn.danger { border-color: var(--red); color: var(--red); background: rgba(255,92,122,0.07); }
+    .modal-btn.danger:hover { background: rgba(255,92,122,0.15); }
+    #import-text {
+      width: 100%; height: 72px; background: var(--bg3);
+      border: 1.5px solid var(--border2); border-radius: 10px;
+      padding: 10px 12px; color: var(--text); font-size: 11px;
+      resize: vertical; outline: none;
+    }
+    #import-text:focus { border-color: var(--accent); }
+    #import-msg { font-size: 11px; font-weight: 600; display: none; padding: 8px 12px; border-radius: 8px; margin-top: -6px; }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+    /* ── MOBILE ── */
+    @media (max-width: 500px) {
+      #header { padding: 10px 14px; gap: 10px; }
+      #body, #detail, #search-view { padding: 12px 14px; gap: 14px; }
+      .teams-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+      .sticker-grid { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<div id="header">
+  <div class="h-brand">
+    <span style="font-size:28px">📘</span>
+    <div>
+      <div class="h-title">PANINI · WC 2026</div>
+      <div class="h-sub">979 stickers · 12 grupos · 48 equipos</div>
+    </div>
+  </div>
+  <div class="h-progress">
+    <div class="p-track"><div class="p-fill" id="p-fill" style="width:0%"></div></div>
+    <div class="p-row">
+      <span class="p-num" id="p-num">0</span>
+      <span class="p-of"> / 979</span>
+      <span class="p-pct" id="p-pct">0%</span>
+    </div>
+  </div>
+  <div class="h-pills">
+    <div class="pill">
+      <div class="pill-val" style="color:var(--green)" id="pill-have">0</div>
+      <div class="pill-lbl">Tengo</div>
+    </div>
+    <div class="pill">
+      <div class="pill-val" style="color:var(--red)" id="pill-miss">979</div>
+      <div class="pill-lbl">Faltan</div>
+    </div>
+  </div>
+  <div class="h-actions">
+    <button class="h-action-btn" onclick="openModal()">📋 Faltantes</button>
+    <button class="h-action-btn" onclick="exportData()">💾 Backup</button>
+  </div>
+</div>
+
+<!-- ── SEARCH BAR ── -->
+<div id="searchbar">
+  <span>🔍</span>
+  <input type="text" id="search-input" placeholder="Buscar sticker (ej: MEX 7, ARG 15, FWC 3)…" />
+  <button id="clear-search" onclick="clearSearch()">✕</button>
+</div>
+
+<!-- ── ALBUM VIEW ── -->
+<div id="album-view">
+  <div id="body"></div>
+</div>
+
+<!-- ── DETAIL VIEW ── -->
+<div id="detail">
+  <button class="back-btn" onclick="showAlbum()">← Volver al álbum</button>
+  <div id="banner"></div>
+  <div class="toolbar">
+    <div class="filter-group">
+      <button class="f-btn active" data-filter="all" onclick="setFilter('all')">Todos</button>
+      <button class="f-btn" data-filter="missing" onclick="setFilter('missing')">⚡ Faltan</button>
+      <button class="f-btn" data-filter="owned" onclick="setFilter('owned')">✅ Tengo</button>
+    </div>
+    <div class="view-toggle">
+      <button class="v-btn active" id="vbtn-grid" onclick="setDisplay('grid')">⊞</button>
+      <button class="v-btn" id="vbtn-list" onclick="setDisplay('list')">☰</button>
+    </div>
+    <div class="mark-group">
+      <button class="mark-btn" onclick="markAll(true)">✓ Todo</button>
+      <button class="mark-btn" onclick="markAll(false)">✗ Borrar</button>
+    </div>
+  </div>
+  <div class="count-lbl" id="detail-count"></div>
+  <div id="sticker-container"></div>
+</div>
+
+<!-- ── SEARCH VIEW ── -->
+<div id="search-view">
+  <div class="result-count" id="result-count"></div>
+  <div class="mini-grid" id="mini-grid"></div>
+</div>
+
+<!-- ── MODAL ── -->
+<div id="modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📋 Stickers faltantes</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="missing-chips" class="missing-summary"></div>
+      <div class="modal-section-title">Lista completa de faltantes</div>
+      <textarea id="missing-text-area" readonly></textarea>
+      <div class="modal-actions">
+        <button class="modal-btn primary" onclick="copyMissing()">📋 Copiar lista</button>
+        <button class="modal-btn" onclick="shareMissing()">↗ Compartir</button>
+      </div>
+      <div class="modal-section-title" style="margin-top:4px">Backup y restaurar progreso</div>
+      <div class="modal-actions">
+        <button class="modal-btn primary" onclick="exportData()">💾 Descargar backup .json</button>
+      </div>
+      <textarea id="import-text" placeholder="Para restaurar: pega aquí el contenido de tu backup .json y presiona el botón de abajo…"></textarea>
+      <div class="modal-actions">
+        <button class="modal-btn danger" onclick="importData()">⚠ Restaurar desde backup</button>
+      </div>
+      <div id="import-msg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ─────────────────────────────────────────────────────────────────────
+const SPECIAL = [
+  { id:"FWC", name:"FIFA World Cup", flag:"🏆", color:"#FFD700", accent:"#0a0a14", total:19 }
+];
+
+const GROUPS = [
+  { id:"A", color:"#2d6a2d", teams:[
+    {id:"MEX",name:"Mexico",flag:"🇲🇽",color:"#006847",accent:"#CE1126"},
+    {id:"RSA",name:"South Africa",flag:"🇿🇦",color:"#007A4D",accent:"#FFB81C"},
+    {id:"KOR",name:"Korea Republic",flag:"🇰🇷",color:"#CD2E3A",accent:"#003478"},
+    {id:"CZE",name:"Czechia",flag:"🇨🇿",color:"#D7141A",accent:"#fff"},
+  ]},
+  { id:"B", color:"#8B1A1A", teams:[
+    {id:"CAN",name:"Canada",flag:"🇨🇦",color:"#CC0000",accent:"#fff"},
+    {id:"BIH",name:"Bosnia-Herzeg.",flag:"🇧🇦",color:"#002395",accent:"#FCDD09"},
+    {id:"QAT",name:"Qatar",flag:"🇶🇦",color:"#8D1B3D",accent:"#fff"},
+    {id:"SUI",name:"Switzerland",flag:"🇨🇭",color:"#FF0000",accent:"#fff"},
+  ]},
+  { id:"C", color:"#b8860b", teams:[
+    {id:"BRA",name:"Brazil",flag:"🇧🇷",color:"#009c3b",accent:"#FEDD00"},
+    {id:"MAR",name:"Morocco",flag:"🇲🇦",color:"#C1272D",accent:"#006233"},
+    {id:"HAI",name:"Haiti",flag:"🇭🇹",color:"#00209F",accent:"#D21034"},
+    {id:"SCO",name:"Scotland",flag:"🏴󠁧󠁢󠁳󠁣󠁴󠁿",color:"#003F87",accent:"#fff"},
+  ]},
+  { id:"D", color:"#1a3a6e", teams:[
+    {id:"USA",name:"USA",flag:"🇺🇸",color:"#002868",accent:"#BF0A30"},
+    {id:"PAR",name:"Paraguay",flag:"🇵🇾",color:"#D52B1E",accent:"#fff"},
+    {id:"AUS",name:"Australia",flag:"🇦🇺",color:"#00843D",accent:"#FFD700"},
+    {id:"TUR",name:"Türkiye",flag:"🇹🇷",color:"#E30A17",accent:"#fff"},
+  ]},
+  { id:"E", color:"#8B3A00", teams:[
+    {id:"GER",name:"Germany",flag:"🇩🇪",color:"#333",accent:"#DD0000"},
+    {id:"CUW",name:"Curaçao",flag:"🇨🇼",color:"#002B7F",accent:"#F9E814"},
+    {id:"CIV",name:"Côte d'Ivoire",flag:"🇨🇮",color:"#F77F00",accent:"#009A44"},
+    {id:"ECU",name:"Ecuador",flag:"🇪🇨",color:"#C8991A",accent:"#003580"},
+  ]},
+  { id:"F", color:"#1a5c4a", teams:[
+    {id:"NED",name:"Netherlands",flag:"🇳🇱",color:"#E65000",accent:"#fff"},
+    {id:"JPN",name:"Japan",flag:"🇯🇵",color:"#BC002D",accent:"#fff"},
+    {id:"SWE",name:"Sweden",flag:"🇸🇪",color:"#006AA7",accent:"#FECC02"},
+    {id:"TUN",name:"Tunisia",flag:"🇹🇳",color:"#E70013",accent:"#fff"},
+  ]},
+  { id:"G", color:"#3a2a6e", teams:[
+    {id:"BEL",name:"Belgium",flag:"🇧🇪",color:"#444",accent:"#FDDA24"},
+    {id:"EGY",name:"Egypt",flag:"🇪🇬",color:"#CE1126",accent:"#fff"},
+    {id:"IRN",name:"IR Iran",flag:"🇮🇷",color:"#239F40",accent:"#fff"},
+    {id:"NZL",name:"New Zealand",flag:"🇳🇿",color:"#00247D",accent:"#CC142B"},
+  ]},
+  { id:"H", color:"#1a6e6e", teams:[
+    {id:"ESP",name:"Spain",flag:"🇪🇸",color:"#c60b1e",accent:"#ffc400"},
+    {id:"CPV",name:"Cabo Verde",flag:"🇨🇻",color:"#003893",accent:"#CF2027"},
+    {id:"SAU",name:"Saudi Arabia",flag:"🇸🇦",color:"#006C35",accent:"#fff"},
+    {id:"URU",name:"Uruguay",flag:"🇺🇾",color:"#5EB6E4",accent:"#fff"},
+  ]},
+  { id:"I", color:"#5a1a6e", teams:[
+    {id:"FRA",name:"France",flag:"🇫🇷",color:"#002395",accent:"#ED2939"},
+    {id:"SEN",name:"Senegal",flag:"🇸🇳",color:"#00853F",accent:"#FDEF42"},
+    {id:"IRQ",name:"Iraq",flag:"🇮🇶",color:"#007A3D",accent:"#CE1126"},
+    {id:"NOR",name:"Norway",flag:"🇳🇴",color:"#BA0C2F",accent:"#fff"},
+  ]},
+  { id:"J", color:"#6e3a1a", teams:[
+    {id:"ARG",name:"Argentina",flag:"🇦🇷",color:"#74ACDF",accent:"#fff"},
+    {id:"ALG",name:"Algeria",flag:"🇩🇿",color:"#006233",accent:"#D21034"},
+    {id:"AUT",name:"Austria",flag:"🇦🇹",color:"#C8102E",accent:"#fff"},
+    {id:"JOR",name:"Jordan",flag:"🇯🇴",color:"#007A3D",accent:"#fff"},
+  ]},
+  { id:"K", color:"#1a5c1a", teams:[
+    {id:"POR",name:"Portugal",flag:"🇵🇹",color:"#006600",accent:"#FF0000"},
+    {id:"COD",name:"Congo DR",flag:"🇨🇩",color:"#007FFF",accent:"#CE1126"},
+    {id:"UZB",name:"Uzbekistan",flag:"🇺🇿",color:"#1EB53A",accent:"#fff"},
+    {id:"COL",name:"Colombia",flag:"🇨🇴",color:"#C89411",accent:"#003087"},
+  ]},
+  { id:"L", color:"#6e1a2a", teams:[
+    {id:"ENG",name:"England",flag:"🏴󠁧󠁢󠁥󠁮󠁧󠁿",color:"#CF142B",accent:"#fff"},
+    {id:"CRO",name:"Croatia",flag:"🇭🇷",color:"#CC0000",accent:"#fff"},
+    {id:"GHA",name:"Ghana",flag:"🇬🇭",color:"#006B3F",accent:"#FCD116"},
+    {id:"PAN",name:"Panama",flag:"🇵🇦",color:"#DA121A",accent:"#fff"},
+  ]},
+];
+
+// Build lookup and sticker list
+const META = {};
+for (const s of SPECIAL) META[s.id] = s;
+for (const g of GROUPS) for (const t of g.teams) META[t.id] = {...t, groupId:g.id};
+
+const ALL_STICKERS = [];
+for (let i = 1; i <= 19; i++)
+  ALL_STICKERS.push({id:`FWC-${i}`, label:`FWC ${i}`, number:i, sectionId:"FWC"});
+for (const g of GROUPS)
+  for (const t of g.teams)
+    for (let i = 1; i <= 20; i++)
+      ALL_STICKERS.push({id:`${t.id}-${i}`, label:`${t.id} ${i}`, number:i, sectionId:t.id});
+
+const TOTAL = ALL_STICKERS.length; // 979
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+const STORAGE_KEY = "panini-wc26-v4";
+let owned = {};
+try { owned = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch {}
+
+let activeId = null;
+let filterMode = "all";
+let displayMode = "grid";
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(owned)); } catch {}
+}
+
+// ─── COMPUTED ─────────────────────────────────────────────────────────────────
+function getStats(sectionId) {
+  const stickers = ALL_STICKERS.filter(s => s.sectionId === sectionId);
+  const got = stickers.filter(s => owned[s.id]).length;
+  return { got, total: stickers.length };
+}
+
+function getGroupStats(groupId) {
+  const g = GROUPS.find(x => x.id === groupId);
+  let total = 0, got = 0;
+  for (const t of g.teams) { const s = getStats(t.id); total += s.total; got += s.got; }
+  return { got, total, pct: total ? Math.round(got/total*100) : 0 };
+}
+
+function ownedCount() { return Object.keys(owned).length; }
+
+// ─── HEADER ───────────────────────────────────────────────────────────────────
+function updateHeader() {
+  const n = ownedCount();
+  const pct = Math.round(n / TOTAL * 100);
+  document.getElementById("p-fill").style.width = pct + "%";
+  document.getElementById("p-num").textContent = n;
+  document.getElementById("p-pct").textContent = pct + "%";
+  document.getElementById("pill-have").textContent = n;
+  document.getElementById("pill-miss").textContent = TOTAL - n;
+}
+
+function miniBar(pct, color) {
+  return `<div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%;background:${color}"></div></div>`;
+}
+
+// ─── ALBUM VIEW ───────────────────────────────────────────────────────────────
+function renderAlbum() {
+  let html = "";
+
+  // Special section
+  html += `<div class="group-block">
+    <div class="group-header">
+      <div class="group-title" style="border-color:#00e5c8;color:#00e5c8">Sección especial</div>
+    </div>
+    <div class="special-grid">`;
+  for (const sec of SPECIAL) {
+    const st = getStats(sec.id);
+    const p = Math.round(st.got / st.total * 100);
+    html += `<button class="special-card" style="border-color:${sec.color}66" onclick="showDetail('${sec.id}')">
+      <div class="special-top" style="background:${sec.color}22">
+        <span style="font-size:26px">${sec.flag}</span>
+        ${miniBar(p, sec.color)}
+      </div>
+      <div class="special-name">${sec.name}</div>
+      <div class="special-count" style="color:${sec.color}">${st.got}<span style="color:#444;font-weight:400">/${st.total}</span></div>
+      <div class="special-sub">FWC 1 – FWC 19</div>
+    </button>`;
+  }
+  html += `</div></div>`;
+
+  // Groups A–L
+  for (const g of GROUPS) {
+    const gs = getGroupStats(g.id);
+    html += `<div class="group-block">
+      <div class="group-header">
+        <div class="group-title" style="border-color:${g.color};color:${g.color}">Grupo ${g.id}</div>
+        <div class="group-badge">${gs.got}/${gs.total} · ${gs.pct}%</div>
+      </div>
+      <div class="teams-grid">`;
+    for (const t of g.teams) {
+      const st = getStats(t.id);
+      const p = Math.round(st.got / st.total * 100);
+      html += `<button class="team-card" style="border-color:${t.color}55" onclick="showDetail('${t.id}')">
+        <div class="team-band" style="background:${t.color}">
+          <span class="team-band-flag">${t.flag}</span>
+          <span class="team-band-id" style="color:${t.accent}">${t.id}</span>
+        </div>
+        <div class="team-body">
+          <div class="team-name">${t.name}</div>
+          <div class="team-sub">${t.id} 1–20 · ${p}%</div>
+          ${miniBar(p, t.color)}
+          <div class="team-stats">
+            <span style="color:#22d98a">✓ ${st.got}</span>
+            <span style="color:#ff5c7a">✗ ${st.total - st.got}</span>
+          </div>
+        </div>
+      </button>`;
+    }
+    html += `</div></div>`;
+  }
+
+  document.getElementById("body").innerHTML = html;
+}
+
+// ─── DETAIL VIEW ──────────────────────────────────────────────────────────────
+function showDetail(id) {
+  activeId = id;
+  filterMode = "all";
+  document.querySelectorAll(".f-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === "all"));
+
+  const meta = META[id];
+  const st = getStats(id);
+  const pct = st.total ? Math.round(st.got / st.total * 100) : 0;
+
+  document.getElementById("banner").innerHTML = `
+    <div class="banner" style="background:${meta.color};color:${meta.accent}">
+      <span class="banner-flag">${meta.flag}</span>
+      <div style="flex:1">
+        <div class="banner-name">${meta.name}</div>
+        <div class="banner-sub">${st.got} / ${st.total} · ${pct}% completado</div>
+      </div>
+      <div class="banner-missing">
+        <div class="banner-missing-num">${st.total - st.got}</div>
+        <div class="banner-missing-lbl">FALTANTES</div>
+      </div>
+    </div>`;
+
+  document.getElementById("album-view").style.display = "none";
+  document.getElementById("detail").style.display = "flex";
+  document.getElementById("search-view").style.display = "none";
+  renderStickers();
+  window.scrollTo(0, 0);
+}
+
+function renderStickers() {
+  if (!activeId) return;
+  let stickers = ALL_STICKERS.filter(s => s.sectionId === activeId);
+  if (filterMode === "missing") stickers = stickers.filter(s => !owned[s.id]);
+  if (filterMode === "owned")   stickers = stickers.filter(s =>  owned[s.id]);
+
+  const meta = META[activeId];
+  document.getElementById("detail-count").textContent = stickers.length + " stickers";
+
+  if (!stickers.length) {
+    document.getElementById("sticker-container").innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">🎉</div>
+        <div class="empty-text">${filterMode === "missing" ? "¡No te falta ningún sticker aquí!" : "Sin stickers en esta categoría"}</div>
+      </div>`;
+    return;
+  }
+
+  const lbl = s => s.sectionId === "FWC" ? `FWC ${s.number}` : `${s.sectionId} ${s.number}`;
+
+  if (displayMode === "grid") {
+    document.getElementById("sticker-container").innerHTML = `<div class="sticker-grid">` +
+      stickers.map(s => {
+        const isOwned = !!owned[s.id];
+        return `<button class="sticker-card${isOwned ? " owned" : ""}"
+          style="${isOwned ? `background:${meta.color}28;border-color:${meta.color}` : ""}"
+          onclick="toggleSticker('${s.id}')"
+          title="${lbl(s)} — ${isOwned ? "La tengo" : "Me falta"}">
+          <div class="s-flag" style="${isOwned ? `background:${meta.color};color:${meta.accent}` : ""}">${meta.flag}</div>
+          <div class="s-num">${lbl(s)}</div>
+          <div class="s-check">${isOwned ? "✓" : "✗"}</div>
+        </button>`;
+      }).join("") + `</div>`;
+  } else {
+    document.getElementById("sticker-container").innerHTML = `<div class="sticker-list">` +
+      stickers.map(s => {
+        const isOwned = !!owned[s.id];
+        return `<button class="sticker-row${isOwned ? " owned" : ""}"
+          style="${isOwned ? `background:${meta.color}14;border-color:${meta.color}55` : ""}"
+          onclick="toggleSticker('${s.id}')">
+          <span class="s-row-flag">${meta.flag}</span>
+          <span class="s-row-id">${lbl(s)}</span>
+          <span class="s-row-name">${meta.name}</span>
+          <span class="s-row-badge" style="color:${isOwned ? "#22d98a" : "#ff5c7a"};border-color:${isOwned ? "#22d98a44" : "#ff5c7a44"};background:${isOwned ? "#22d98a11" : "#ff5c7a11"}">${isOwned ? "✓ Tengo" : "✗ Falta"}</span>
+        </button>`;
+      }).join("") + `</div>`;
+  }
+}
+
+// ─── SEARCH ───────────────────────────────────────────────────────────────────
+function renderSearch(q) {
+  const results = ALL_STICKERS.filter(s =>
+    s.label.toLowerCase().includes(q) || s.sectionId.toLowerCase().includes(q)
+  ).slice(0, 80);
+
+  document.getElementById("result-count").textContent =
+    results.length + " resultado" + (results.length !== 1 ? "s" : "");
+
+  document.getElementById("mini-grid").innerHTML = results.length
+    ? results.map(s => {
+        const meta = META[s.sectionId];
+        const isOwned = !!owned[s.id];
+        const lbl = s.sectionId === "FWC" ? `FWC ${s.number}` : `${s.sectionId} ${s.number}`;
+        return `<button class="mini-card${isOwned ? " owned" : ""}"
+          style="${isOwned ? `border-color:${meta.color};background:${meta.color}22` : ""}"
+          onclick="toggleSticker('${s.id}', true)">
+          <span class="mini-flag">${meta.flag}</span>
+          <span class="mini-id">${lbl}</span>
+          <span class="mini-check">${isOwned ? "✓" : "✗"}</span>
+        </button>`;
+      }).join("")
+    : `<div style="color:#4a5578;padding:20px;font-size:12px">Sin resultados para "${q}"</div>`;
+}
+
+// ─── ACTIONS ──────────────────────────────────────────────────────────────────
+function toggleSticker(id, inSearch = false) {
+  if (owned[id]) delete owned[id]; else owned[id] = true;
+  save();
+  updateHeader();
+  if (inSearch) {
+    const q = document.getElementById("search-input").value.trim().toLowerCase();
+    renderSearch(q);
+  } else {
+    renderStickers();
+  }
+}
+
+function showAlbum() {
+  activeId = null;
+  document.getElementById("album-view").style.display = "block";
+  document.getElementById("detail").style.display = "none";
+  document.getElementById("search-view").style.display = "none";
+  renderAlbum();
+  window.scrollTo(0, 0);
+}
+
+function setFilter(f) {
+  filterMode = f;
+  document.querySelectorAll(".f-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === f));
+  renderStickers();
+}
+
+function setDisplay(d) {
+  displayMode = d;
+  document.getElementById("vbtn-grid").classList.toggle("active", d === "grid");
+  document.getElementById("vbtn-list").classList.toggle("active", d === "list");
+  renderStickers();
+}
+
+function markAll(value) {
+  if (!activeId) return;
+  ALL_STICKERS.filter(s => s.sectionId === activeId).forEach(s => {
+    if (value) owned[s.id] = true; else delete owned[s.id];
+  });
+  save();
+  updateHeader();
+  renderStickers();
+}
+
+function clearSearch() {
+  document.getElementById("search-input").value = "";
+  document.getElementById("clear-search").style.display = "none";
+  document.getElementById("search-view").style.display = "none";
+  if (activeId) {
+    document.getElementById("detail").style.display = "flex";
+  } else {
+    document.getElementById("album-view").style.display = "block";
+    renderAlbum();
+  }
+}
+
+document.getElementById("search-input").addEventListener("input", function () {
+  const q = this.value.trim().toLowerCase();
+  document.getElementById("clear-search").style.display = q ? "block" : "none";
+  if (q) {
+    document.getElementById("album-view").style.display = "none";
+    document.getElementById("detail").style.display = "none";
+    document.getElementById("search-view").style.display = "flex";
+    renderSearch(q);
+  } else {
+    document.getElementById("search-view").style.display = "none";
+    if (activeId) {
+      document.getElementById("detail").style.display = "flex";
+    } else {
+      document.getElementById("album-view").style.display = "block";
+      renderAlbum();
+    }
+  }
+});
+
+// ─── MODAL ────────────────────────────────────────────────────────────────────
+function openModal() {
+  buildMissingList();
+  document.getElementById("modal-overlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closeModal() {
+  document.getElementById("modal-overlay").classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById("modal-overlay")) closeModal();
+}
+
+function buildMissingList() {
+  // Collect missing stickers grouped by section
+  const bySection = {};
+  for (const s of ALL_STICKERS) {
+    if (!owned[s.id]) {
+      if (!bySection[s.sectionId]) bySection[s.sectionId] = [];
+      bySection[s.sectionId].push(s);
+    }
+  }
+
+  const totalMissing = ALL_STICKERS.filter(s => !owned[s.id]).length;
+
+  // Chips
+  let chipsHtml = `<div class="missing-chip">
+    <span class="missing-chip-count">${totalMissing}</span>
+    <span>stickers faltantes en total</span>
+  </div>`;
+  for (const g of GROUPS) {
+    let gMissing = 0;
+    for (const t of g.teams) gMissing += (bySection[t.id] || []).length;
+    if (gMissing > 0) {
+      chipsHtml += `<div class="missing-chip">
+        <span style="font-size:13px">${g.teams[0].flag}</span>
+        <span style="font-family:var(--font-display);font-weight:900;color:var(--accent)">${gMissing}</span>
+        <span>Grupo ${g.id}</span>
+      </div>`;
+    }
+  }
+  document.getElementById("missing-chips").innerHTML = chipsHtml;
+
+  // Text list — only missing stickers
+  let lines = [
+    `PANINI WC 2026 — Stickers FALTANTES (${totalMissing} de ${TOTAL})`,
+    `Generado: ${new Date().toLocaleDateString("es-MX")}`,
+    ""
+  ];
+
+  // FWC
+  if (bySection["FWC"] && bySection["FWC"].length) {
+    lines.push("── FIFA World Cup (FWC) ──");
+    lines.push(bySection["FWC"].map(s => `FWC ${s.number}`).join("  "));
+    lines.push("");
+  }
+
+  // Teams by group
+  for (const g of GROUPS) {
+    const groupLines = [];
+    for (const t of g.teams) {
+      const ms = bySection[t.id];
+      if (ms && ms.length) {
+        groupLines.push(`  ${t.flag} ${t.name}: ${ms.map(s => `${t.id} ${s.number}`).join(", ")}`);
+      }
+    }
+    if (groupLines.length) {
+      lines.push(`── Grupo ${g.id} ──`);
+      lines.push(...groupLines);
+      lines.push("");
+    }
+  }
+
+  document.getElementById("missing-text-area").value = lines.join("\n");
+}
+
+function copyMissing() {
+  const ta = document.getElementById("missing-text-area");
+  ta.select();
+  navigator.clipboard.writeText(ta.value)
+    .then(() => flashBtn("📋 ¡Copiado!"))
+    .catch(() => { document.execCommand("copy"); flashBtn("📋 ¡Copiado!"); });
+}
+
+function flashBtn(msg) {
+  const btn = document.querySelector(".modal-btn.primary");
+  const orig = btn.textContent;
+  btn.textContent = msg;
+  setTimeout(() => btn.textContent = orig, 2000);
+}
+
+function shareMissing() {
+  const text = document.getElementById("missing-text-area").value;
+  if (navigator.share) {
+    navigator.share({ title: "Panini WC 2026 — Faltantes", text }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(text).then(() => alert("Lista copiada al portapapeles"));
+  }
+}
+
+// ─── EXPORT / IMPORT ──────────────────────────────────────────────────────────
+function exportData() {
+  const data = {
+    version: "panini-wc26-v4",
+    date: new Date().toISOString(),
+    ownedCount: Object.keys(owned).length,
+    owned: owned
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `panini-wc26-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData() {
+  const raw = document.getElementById("import-text").value.trim();
+  if (!raw) {
+    showImportMsg("⚠ Pega el contenido del backup primero.", false);
+    return;
+  }
+  try {
+    const data = JSON.parse(raw);
+    const restored = data.owned || data;
+    const keys = Object.keys(restored);
+    if (keys.length === 0) throw new Error("empty");
+    owned = {};
+    for (const k of keys) owned[k] = true;
+    save();
+    updateHeader();
+    renderAlbum();
+    closeModal();
+    showImportMsg(`✓ Restaurado: ${keys.length} stickers recuperados.`, true);
+  } catch {
+    showImportMsg("✕ Archivo inválido. Asegúrate de pegar el JSON completo.", false);
+  }
+}
+
+function showImportMsg(text, ok) {
+  const el = document.getElementById("import-msg");
+  el.textContent = text;
+  el.style.display = "block";
+  el.style.color = ok ? "#22d98a" : "#ff5c7a";
+  el.style.background = ok ? "rgba(34,217,138,0.1)" : "rgba(255,92,122,0.1)";
+  el.style.border = `1px solid ${ok ? "#22d98a44" : "#ff5c7a44"}`;
+  setTimeout(() => { el.style.display = "none"; }, 4000);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+updateHeader();
+renderAlbum();
+</script>
+</body>
+</html>
