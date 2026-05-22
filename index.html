@@ -137,21 +137,92 @@
     .count-lbl { font-size: 10px; color: var(--muted); letter-spacing: 1px; }
     .mark-group { margin-left: auto; display: flex; gap: 6px; }
 
-    /* ── STICKER GRID ── */
-    .sticker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; }
-    .sticker-card {
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      padding: 10px 6px; border-radius: 10px; border: 1.5px solid var(--border2);
-      background: var(--bg3); opacity: 0.4;
-      transition: transform 0.13s, box-shadow 0.13s, opacity 0.15s;
+    /* ── ALBUM SPREAD (simulates real Panini double page) ── */
+    /* Layout: left page (stickers 1-10) + right page (stickers 11-20) side by side */
+    .album-spread {
+      display: flex;
+      gap: 4px;
+      width: 100%;
     }
-    .sticker-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px #00000055; }
-    .sticker-card.owned { opacity: 1; }
-    .s-flag { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; background: var(--border2); }
-    .s-num { font-family: var(--font-display); font-size: 11px; font-weight: 700; color: var(--muted); }
-    .sticker-card.owned .s-num { color: var(--text); }
-    .s-check { font-size: 13px; font-weight: 700; color: var(--red); }
-    .sticker-card.owned .s-check { color: var(--green); }
+    .album-page {
+      flex: 1;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 8px 6px;
+    }
+    /* 3 columns per page */
+    .album-page-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    /* Special large sticker (2-tall) */
+    .sticker-card-big {
+      grid-column: span 1;
+      grid-row: span 2;
+    }
+    /* Each sticker cell */
+    .sticker-card {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 2px; padding: 5px 3px 4px;
+      border-radius: 7px; border: 2px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.07);
+      opacity: 0.42; cursor: pointer; position: relative;
+      transition: transform 0.12s, opacity 0.15s, border-color 0.15s;
+      min-height: 0;
+    }
+    .sticker-card:hover { transform: scale(1.04); opacity: 0.75; z-index: 2; }
+    .sticker-card.owned { opacity: 1; border-color: rgba(255,255,255,0.55); }
+    .sticker-card.big {
+      grid-row: span 2;
+      border-radius: 8px;
+    }
+    /* Photo area */
+    .s-photo {
+      width: 100%; flex: 1;
+      border-radius: 5px;
+      background: rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; min-height: 42px;
+      overflow: hidden;
+    }
+    .sticker-card.big .s-photo { font-size: 32px; min-height: 88px; }
+    .sticker-card.owned .s-photo { background: rgba(255,255,255,0.15); }
+    /* Gold foil shimmer for owned */
+    .sticker-card.owned { box-shadow: 0 0 8px rgba(255,215,0,0.25); }
+    /* Big owned */
+    .sticker-card.big.owned { box-shadow: 0 0 14px rgba(255,215,0,0.4); border-color: #FFD700; }
+    /* ✓ overlay */
+    .s-check-overlay {
+      position: absolute; top: 3px; right: 3px;
+      width: 14px; height: 14px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 8px; font-weight: 900;
+      background: var(--red); color: #fff;
+      transition: background 0.15s;
+    }
+    .sticker-card.owned .s-check-overlay { background: var(--green); }
+    /* Number + name */
+    .s-num {
+      font-family: var(--font-display); font-size: 10px; font-weight: 900;
+      color: rgba(255,255,255,0.5); line-height: 1; letter-spacing: 0.3px;
+    }
+    .sticker-card.owned .s-num { color: #fff; }
+    .s-label {
+      font-size: 7px; color: rgba(255,255,255,0.4);
+      text-align: center; max-width: 100%;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      padding: 0 1px; font-weight: 500; line-height: 1;
+    }
+    .sticker-card.owned .s-label { color: rgba(255,255,255,0.85); }
+    /* Page label */
+    .page-label {
+      font-family: var(--font-display); font-size: 9px; font-weight: 700;
+      letter-spacing: 2px; opacity: 0.4; text-align: center; padding: 2px 0;
+    }
 
     /* ── STICKER LIST ── */
     .sticker-list { display: flex; flex-direction: column; gap: 4px; }
@@ -222,7 +293,9 @@
       display: flex; align-items: center; gap: 6px;
       background: var(--bg3); border: 1px solid var(--border2);
       border-radius: 8px; padding: 5px 10px; font-size: 11px; font-weight: 500;
+      transition: border-color 0.15s, background 0.15s;
     }
+    .missing-chip[onclick]:hover { border-color: var(--accent); background: rgba(0,229,200,0.08); }
     .missing-chip-count { font-family: var(--font-display); font-size: 16px; font-weight: 900; color: var(--red); }
     #missing-text-area {
       width: 100%; min-height: 180px; max-height: 280px;
@@ -259,10 +332,18 @@
 
     /* ── MOBILE ── */
     @media (max-width: 500px) {
-      #header { padding: 10px 14px; gap: 10px; }
-      #body, #detail, #search-view { padding: 12px 14px; gap: 14px; }
+      #header { padding: 10px 12px; gap: 8px; }
+      .h-title { font-size: 14px; }
+      .h-sub { display: none; }
+      #body, #detail, #search-view { padding: 10px 12px; gap: 12px; }
       .teams-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
-      .sticker-grid { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); }
+      .album-spread { gap: 3px; }
+      .album-page { padding: 5px 4px; gap: 2px; }
+      .album-page-grid { gap: 3px; }
+      .s-photo { min-height: 34px; font-size: 16px; }
+      .sticker-card.big .s-photo { min-height: 72px; font-size: 26px; }
+      .s-num { font-size: 9px; }
+      .s-label { font-size: 6px; }
     }
   </style>
 </head>
@@ -323,7 +404,7 @@
       <button class="f-btn" data-filter="missing" onclick="setFilter('missing')">⚡ Faltan</button>
       <button class="f-btn" data-filter="owned" onclick="setFilter('owned')">✅ Tengo</button>
     </div>
-    <div class="view-toggle">
+    <div class="view-toggle" style="display:none">
       <button class="v-btn active" id="vbtn-grid" onclick="setDisplay('grid')">⊞</button>
       <button class="v-btn" id="vbtn-list" onclick="setDisplay('list')">☰</button>
     </div>
@@ -601,14 +682,18 @@ function showDetail(id) {
 
 function renderStickers() {
   if (!activeId) return;
-  let stickers = ALL_STICKERS.filter(s => s.sectionId === activeId);
-  if (filterMode === "missing") stickers = stickers.filter(s => !owned[s.id]);
-  if (filterMode === "owned")   stickers = stickers.filter(s =>  owned[s.id]);
 
   const meta = META[activeId];
-  document.getElementById("detail-count").textContent = stickers.length + " stickers";
+  const allForSection = ALL_STICKERS.filter(s => s.sectionId === activeId);
+  let visibleIds = new Set();
+  if (filterMode === "missing") allForSection.filter(s => !owned[s.id]).forEach(s => visibleIds.add(s.id));
+  else if (filterMode === "owned") allForSection.filter(s => owned[s.id]).forEach(s => visibleIds.add(s.id));
+  else allForSection.forEach(s => visibleIds.add(s.id));
 
-  if (!stickers.length) {
+  const visibleCount = filterMode === "all" ? allForSection.length : visibleIds.size;
+  document.getElementById("detail-count").textContent = visibleCount + " stickers";
+
+  if (visibleCount === 0) {
     document.getElementById("sticker-container").innerHTML = `
       <div class="empty">
         <div class="empty-icon">🎉</div>
@@ -618,34 +703,90 @@ function renderStickers() {
   }
 
   const lbl = s => s.sectionId === "FWC" ? `FWC ${s.number}` : `${s.sectionId} ${s.number}`;
+  const teamColor = meta.color;
+  const bgDark = teamColor + "cc";
+  const bgMid  = teamColor + "88";
 
-  if (displayMode === "grid") {
-    document.getElementById("sticker-container").innerHTML = `<div class="sticker-grid">` +
-      stickers.map(s => {
-        const isOwned = !!owned[s.id];
-        return `<button class="sticker-card${isOwned ? " owned" : ""}"
-          style="${isOwned ? `background:${meta.color}28;border-color:${meta.color}` : ""}"
-          onclick="toggleSticker('${s.id}')"
-          title="${lbl(s)} — ${isOwned ? "La tengo" : "Me falta"}">
-          <div class="s-flag" style="${isOwned ? `background:${meta.color};color:${meta.accent}` : ""}">${meta.flag}</div>
-          <div class="s-num">${lbl(s)}</div>
-          <div class="s-check">${isOwned ? "✓" : "✗"}</div>
-        </button>`;
-      }).join("") + `</div>`;
-  } else {
-    document.getElementById("sticker-container").innerHTML = `<div class="sticker-list">` +
-      stickers.map(s => {
-        const isOwned = !!owned[s.id];
-        return `<button class="sticker-row${isOwned ? " owned" : ""}"
-          style="${isOwned ? `background:${meta.color}14;border-color:${meta.color}55` : ""}"
-          onclick="toggleSticker('${s.id}')">
-          <span class="s-row-flag">${meta.flag}</span>
-          <span class="s-row-id">${lbl(s)}</span>
-          <span class="s-row-name">${meta.name}</span>
-          <span class="s-row-badge" style="color:${isOwned ? "#22d98a" : "#ff5c7a"};border-color:${isOwned ? "#22d98a44" : "#ff5c7a44"};background:${isOwned ? "#22d98a11" : "#ff5c7a11"}">${isOwned ? "✓ Tengo" : "✗ Falta"}</span>
-        </button>`;
-      }).join("") + `</div>`;
+  // Panini layout: stickers 1–10 on left page, 11–20 on right page
+  // Each page: 3 columns. Sticker 1 (left) and sticker 11 (right) are BIG (span 2 rows)
+  // Left page rows:  [1(big), 2, 3] [1(big), 4, 5] [6, 7, 8] [9, 10, —]  → actually:
+  // Real layout from photo: 3 cols, big sticker takes col1 rows 1-2, rest fill normally
+  // Left:  big=1, then 2,3,4,5,6,7,8,9,10  (big occupies slot 1, spanning 2 rows)
+  // Right: big=11, then 12,13,14,15,16,17,18,19,20
+
+  function renderPage(startNum, endNum, isBigNum) {
+    const stickers = allForSection.filter(s => s.number >= startNum && s.number <= endNum);
+    // Build grid: big sticker first (spans 2 rows col 1), rest fill 3-col grid
+    const bigS = stickers.find(s => s.number === isBigNum);
+    const restS = stickers.filter(s => s.number !== isBigNum);
+
+    let cells = "";
+
+    // We render as: grid-template-columns: repeat(3, 1fr)
+    // Big sticker: grid-row span 2, placed at col 1
+    // Other stickers fill remaining slots naturally
+
+    if (bigS) {
+      const hidden = filterMode !== "all" && !visibleIds.has(bigS.id);
+      const isOwned = !!owned[bigS.id];
+      cells += `<button
+        class="sticker-card big${isOwned ? " owned" : ""}${hidden ? " hidden-sticker" : ""}"
+        style="grid-row:span 2;${hidden?"opacity:0.08;pointer-events:none;":""}${isOwned?`border-color:${teamColor};background:${teamColor}22;`:""}"
+        onclick="toggleSticker('${bigS.id}')"
+        title="${lbl(bigS)}">
+        <div class="s-check-overlay">${isOwned ? "✓" : "✗"}</div>
+        <div class="s-photo" style="${isOwned?`background:${teamColor}33`:""}">${meta.flag}</div>
+        <div class="s-num">${lbl(bigS)}</div>
+        <div class="s-label">${meta.name}</div>
+      </button>`;
+    }
+
+    for (const s of restS) {
+      const hidden = filterMode !== "all" && !visibleIds.has(s.id);
+      const isOwned = !!owned[s.id];
+      cells += `<button
+        class="sticker-card${isOwned ? " owned" : ""}${hidden ? " hidden-sticker" : ""}"
+        style="${hidden?"opacity:0.08;pointer-events:none;":""}${isOwned?`border-color:${teamColor};background:${teamColor}22;`:""}"
+        onclick="toggleSticker('${s.id}')"
+        title="${lbl(s)}">
+        <div class="s-check-overlay">${isOwned ? "✓" : "✗"}</div>
+        <div class="s-photo" style="${isOwned?`background:${teamColor}33`:""}">${meta.flag}</div>
+        <div class="s-num">${lbl(s)}</div>
+        <div class="s-label">${meta.name}</div>
+      </button>`;
+    }
+    return cells;
   }
+
+  const isFWC = activeId === "FWC";
+  // FWC has 19 stickers — split ~10/9
+  const splitAt = isFWC ? 10 : 10;
+  const totalS  = allForSection.length;
+  const big1    = allForSection[0]?.number;   // first sticker = big on left page
+  const big2    = allForSection[splitAt]?.number; // first of right page = big
+
+  const leftPage  = renderPage(
+    allForSection[0]?.number,
+    allForSection[splitAt - 1]?.number,
+    big1
+  );
+  const rightPage = renderPage(
+    allForSection[splitAt]?.number,
+    allForSection[totalS - 1]?.number,
+    big2
+  );
+
+  document.getElementById("sticker-container").innerHTML = `
+    <div class="album-spread">
+      <div class="album-page" style="background:linear-gradient(160deg,${teamColor}33,${teamColor}11)">
+        <div class="page-label">${meta.flag} ${meta.name} · 1–${splitAt}</div>
+        <div class="album-page-grid">${leftPage}</div>
+      </div>
+      <div class="album-page" style="background:linear-gradient(160deg,${teamColor}22,${teamColor}0a)">
+        <div class="page-label">${meta.flag} ${meta.name} · ${splitAt+1}–${totalS}</div>
+        <div class="album-page-grid">${rightPage}</div>
+      </div>
+    </div>`;
 }
 
 // ─── SEARCH ───────────────────────────────────────────────────────────────────
@@ -777,20 +918,32 @@ function buildMissingList() {
 
   const totalMissing = ALL_STICKERS.filter(s => !owned[s.id]).length;
 
-  // Chips
+  // Chips — one per country (only those with missing stickers)
   let chipsHtml = `<div class="missing-chip">
     <span class="missing-chip-count">${totalMissing}</span>
-    <span>stickers faltantes en total</span>
+    <span>faltantes en total</span>
   </div>`;
+
+  // FWC chip
+  if (bySection["FWC"] && bySection["FWC"].length) {
+    chipsHtml += `<div class="missing-chip">
+      <span style="font-size:13px">🏆</span>
+      <span style="font-family:var(--font-display);font-weight:900;color:var(--accent)">${bySection["FWC"].length}</span>
+      <span>FWC</span>
+    </div>`;
+  }
+
+  // One chip per team
   for (const g of GROUPS) {
-    let gMissing = 0;
-    for (const t of g.teams) gMissing += (bySection[t.id] || []).length;
-    if (gMissing > 0) {
-      chipsHtml += `<div class="missing-chip">
-        <span style="font-size:13px">${g.teams[0].flag}</span>
-        <span style="font-family:var(--font-display);font-weight:900;color:var(--accent)">${gMissing}</span>
-        <span>Grupo ${g.id}</span>
-      </div>`;
+    for (const t of g.teams) {
+      const ms = bySection[t.id];
+      if (ms && ms.length) {
+        chipsHtml += `<div class="missing-chip" onclick="closeModal();showDetail('${t.id}')" style="cursor:pointer" title="Ver ${t.name}">
+          <span style="font-size:13px">${t.flag}</span>
+          <span style="font-family:var(--font-display);font-weight:900;color:var(--accent)">${ms.length}</span>
+          <span>${t.id}</span>
+        </div>`;
+      }
     }
   }
   document.getElementById("missing-chips").innerHTML = chipsHtml;
